@@ -1,0 +1,45 @@
+name: Build WenYe
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: WenYe-Windows
+          - os: ubuntu-24.04
+            artifact: WenYe-Linux
+          - os: macos-26
+            artifact: WenYe-macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: ./build.ps1
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglib2.0-0t64 libgl1 libegl1 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1
+          bash build-linux.sh
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name WenYe --exclude-module torch --exclude-module pandas --exclude-module scipy --exclude-module matplotlib wenye_qt.py
+          ditto -c -k --sequesterRsrc --keepParent dist/WenYe.app dist/WenYe-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=文页
+Name[en]=WenYe
+Comment=本地文档与 PDF 编辑器
+Comment[en]=Local document and PDF editor
+Icon=WenYe
+Exec=WenYe %F
+Terminal=false
+Categories=Office;WordProcessor;
+StartupWMClass=WenYe

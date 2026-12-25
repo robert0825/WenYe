@@ -1,0 +1,15 @@
+.buildtools/
+.buildqt/
+build/
+dist/
+__pycache__/
+*.spec
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
